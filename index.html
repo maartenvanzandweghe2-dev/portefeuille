@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portefeuille</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Portefeuille">
+<meta name="mobile-web-app-capable" content="yes">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f1115">
+<style>
+  :root{--bg:#0f1115;--card:#181b22;--line:#262a33;--txt:#e8eaed;--mut:#8b919c;--up:#22c55e;--down:#ef4444;--acc:#60a5fa;--cr:#f59e0b;--st:#60a5fa;--sv:#a78bfa}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:76px}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+  header h1{font-size:17px;margin:0}
+  .upd{color:var(--mut);font-size:12px}
+  button.refresh{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px}
+  button.refresh:disabled{opacity:.6}
+  main{padding:12px 16px;max-width:640px;margin:0 auto}
+  .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+  .big{font-size:32px;font-weight:700;letter-spacing:-.5px}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .mut{color:var(--mut);font-size:13px}
+  .up{color:var(--up)} .down{color:var(--down)}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:600;background:#ffffff10}
+  .bar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:12px 0 8px}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+  h2{font-size:15px;margin:18px 4px 8px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+  .seg{display:flex;background:#0b0d11;border-radius:10px;padding:3px;margin-bottom:10px}
+  .seg button{flex:1;background:none;border:0;color:var(--mut);padding:7px;border-radius:8px;font-size:13px}
+  .seg button.on{background:var(--card);color:var(--txt)}
+  .pos{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+  .pos:first-child{border-top:0}
+  .pos .l{min-width:0} .pos .r{text-align:right;white-space:nowrap}
+  .pos .t{font-weight:600} .pos .n{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+  .warn{color:var(--cr);font-size:12px}
+  svg text{fill:var(--mut);font-size:10px}
+  nav{position:fixed;bottom:0;left:0;right:0;background:#0b0d11;border-top:1px solid var(--line);display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+  nav button{flex:1;background:none;border:0;color:var(--mut);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button.on{color:var(--txt)} nav span{font-size:20px}
+  .screen{display:none}.screen.on{display:block}
+  .empty{text-align:center;color:var(--mut);padding:40px 16px}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tile{background:var(--card);border-radius:12px;padding:10px}
+  .tile .k{color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile .v{font-weight:600;font-size:14px}
+  .news{display:block;padding:11px 0;border-top:1px solid var(--line);color:var(--txt);text-decoration:none}
+  .news:first-child{border-top:0}
+  .chip{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:#ffffff12;color:var(--mut);margin:4px 4px 0 0}
+  .chip.h{background:#60a5fa22;color:#93c5fd}
+  .ai{white-space:pre-wrap;font-size:14px;line-height:1.5}
+  .opp summary{list-style:none;cursor:pointer}
+  .opp summary::-webkit-details-marker{display:none}
+  .opp{border-top:1px solid var(--line);padding:12px 0}
+  .opp:first-of-type{border-top:0}
+  .lab{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+  .lab.s{background:#22c55e26;color:#4ade80}.lab.i{background:#60a5fa26;color:#93c5fd}.lab.n{background:#ffffff12;color:var(--mut)}.lab.v{background:#ef444426;color:#fca5a5}
+  .sbar{height:5px;background:#ffffff10;border-radius:4px;margin:8px 0 6px;overflow:hidden}
+  .sbar div{height:100%;background:var(--up)}
+  .kv{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+  .kv b{color:var(--txt);font-weight:600}
+  .rs{margin:10px 0 0;padding:0;list-style:none;font-size:13px}
+  .rs li{padding:3px 0}
+  .tile{cursor:pointer}
+  .nw{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);color:var(--txt);text-decoration:none;font-size:14px;line-height:1.3}
+  .nw:first-child{border-top:0}
+  .nw .sd{flex:0 0 18px;font-size:12px;padding-top:1px;text-align:center}
+  .nw .tt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .nw .mt{color:var(--mut);font-size:11px;margin-top:2px}
+  .more summary{color:var(--acc);font-size:13px;padding:8px 0 0;cursor:pointer;list-style:none}
+  .ev{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+  .ev:first-child{border-top:0}
+  .ev .d{flex:0 0 62px;color:var(--mut);font-size:12px;line-height:1.25}
+  .ev .d b{display:block;color:var(--txt);font-size:13px}
+  .modal{position:fixed;inset:0;background:#000a;z-index:20;display:none;align-items:flex-end;justify-content:center}
+  .modal.on{display:flex}
+  .sheet{background:var(--bg);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+  .x{background:none;border:0;color:var(--mut);font-size:22px}
+  .gauge{height:8px;border-radius:5px;background:linear-gradient(90deg,#ef4444,#f59e0b 35%,#9ca3af 50%,#84cc16 65%,#22c55e);position:relative;margin:10px 0 6px}
+  .gauge i{position:absolute;top:-4px;width:4px;height:16px;background:#fff;border-radius:2px}
+  .risk{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px}
+  .risk.Laag{background:#22c55e22;color:#4ade80}.risk.Middel{background:#f59e0b22;color:#fbbf24}.risk.Hoog{background:#ef444422;color:#fca5a5}
+  .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:0 4px 10px}
+  .err{background:#3b1d1d;color:#fecaca;border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="ttl">Mijn portefeuille</h1><div class="upd" id="upd">Laden…</div></div>
+  <button class="refresh" id="btn" onclick="refresh()">↻ Vernieuw</button>
+</header>
+
+<main>
+  <section class="screen on" id="s1"><div class="empty">Koersen ophalen…</div></section>
+  <section class="screen" id="s2"><div class="empty">Nieuws laden…</div></section>
+  <section class="screen" id="s3"><div class="empty">Koopkansen laden…</div></section>
+</main>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeChart()"><div class="sheet">
+  <div class="row"><div><div class="t" id="mTitle"></div><div class="mut" id="mSub"></div></div><button class="x" onclick="closeChart()">✕</button></div>
+  <div class="seg" id="mSeg" style="margin-top:10px"></div>
+  <div id="mChart" style="min-height:200px"><div class="empty">Laden…</div></div>
+</div></div>
+
+<nav>
+  <button class="on" onclick="go(1,this)"><span>💼</span>Portefeuille</button>
+  <button onclick="go(2,this)"><span>📰</span>Nieuws</button>
+  <button onclick="go(3,this)"><span>🎯</span>Koopkansen</button>
+</nav>
+
+<script>
+var D = null, histMode = 'totaal', listMode = 'alles';
+var eur = new Intl.NumberFormat('nl-BE', {style:'currency', currency:'EUR', maximumFractionDigits:0});
+var eur2 = new Intl.NumberFormat('nl-BE', {style:'currency', currency:'EUR', minimumFractionDigits:2, maximumFractionDigits:2});
+var num = function(v, d){ return v == null ? '–' : v.toLocaleString('nl-BE', {maximumFractionDigits: d == null ? 2 : d}); };
+var pct = function(v){ return v == null ? '–' : (v >= 0 ? '+' : '') + v.toFixed(1).replace('.', ',') + '%'; };
+var cls = function(v){ return v == null ? '' : v >= 0 ? 'up' : 'down'; };
+var money = function(v){ return v == null ? '–' : eur.format(v); };
+var smart = function(v){ return v == null ? '–' : (Math.abs(v) < 10 ? eur2.format(v).replace(/(,\d\d)$/, '$1') : eur2.format(v)); };
+function priceEur(v){ if (v == null) return '–'; var d = v < 1 ? 4 : 2; return '€ ' + v.toLocaleString('nl-BE', {minimumFractionDigits:d, maximumFractionDigits:d}); }
+
+// Crypto handelt 24/7 (24u-wijziging). Beurzen: "vandaag" alleen als er vandaag gehandeld werd, anders de datum van de laatste handelsdag.
+function dayLabel(p){
+  if (p.type === 'crypto') return '24u';
+  if (!p.marketTime) return 'dag';
+  var d = new Date(p.marketTime), n = new Date();
+  if (d.toDateString() === n.toDateString()) return 'vandaag';
+  return d.toLocaleDateString('nl-BE', {weekday:'short', day:'numeric', month:'numeric'});
+}
+
+var cur = 1, N = null, K = null, oppMode = 'etf';
+
+// ---------- Verbinding: binnen Google (Apps Script) of als losse app (PWA) ----------
+var IN_GAS = !!(window.google && google.script && google.script.run);
+function cfg(){ try { return JSON.parse(localStorage.getItem('pf_cfg')); } catch (e) { return null; } }
+function api(fn, args, ok, bad){
+  if (IN_GAS) { var r = google.script.run.withSuccessHandler(ok).withFailureHandler(bad); r[fn].apply(r, args); return; }
+  var c = cfg();
+  if (!c) { showSetup(); return; }
+  fetch(c.api + '?fn=' + fn + '&args=' + encodeURIComponent(JSON.stringify(args)) + '&key=' + encodeURIComponent(c.key))
+    .then(function(r){ return r.text(); })
+    .then(function(t){
+      var j; try { j = JSON.parse(t); } catch (e) { return bad(new Error('Onverwacht antwoord van Google. Staat de toegang van de web-app op "Iedereen"?')); }
+      if (j && j.error && Object.keys(j).length === 1 && fn !== 'getHistory') return bad(new Error(j.error));
+      ok(t);
+    })
+    .catch(function(e){ bad(new Error('Geen verbinding' + (navigator.onLine ? '' : ' (offline)'))); });
+}
+function saveCode(code){
+  try {
+    var b = code.trim().replace(/-/g, '+').replace(/_/g, '/');
+    var c = JSON.parse(atob(b));
+    if (!c.api || !c.key) throw 0;
+    localStorage.setItem('pf_cfg', JSON.stringify(c));
+    location.hash = ''; location.reload();
+  } catch (e) { alertBox('Deze koppelcode klopt niet. Kopieer ze opnieuw uit het logboek van Apps Script.'); }
+}
+function alertBox(t){ var el = document.getElementById('setupErr'); if (el) el.textContent = t; }
+function showSetup(){
+  busy(false);
+  document.getElementById('s1').innerHTML = '<div class="card"><div class="t" style="font-size:17px">App koppelen</div>'
+    + '<p class="mut">Plak hier één keer je <b>koppelcode</b>. Die vind je in Apps Script: voer de functie <b>appKoppelen</b> uit en kopieer de lange code uit het logboek.</p>'
+    + '<textarea id="code" rows="4" style="width:100%;background:#0b0d11;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px"></textarea>'
+    + '<div id="setupErr" class="warn" style="margin:6px 0"></div>'
+    + '<button class="refresh" onclick="saveCode(document.getElementById(\'code\').value)">Koppelen</button></div>';
+}
+(function(){ var m = location.hash.match(/code=([\w\-=]+)/); if (m && !IN_GAS) saveCode(m[1]); })();
+var TITLES = {1:'Mijn portefeuille', 2:'Nieuws', 3:'Koopkansen'};
+function go(n, b){
+  cur = n;
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('on'); });
+  document.getElementById('s' + n).classList.add('on');
+  document.querySelectorAll('nav button').forEach(function(x){ x.classList.remove('on'); });
+  b.classList.add('on');
+  document.getElementById('ttl').textContent = TITLES[n];
+  if (n === 2 && !N) loadNews(false);
+  if (n === 3 && !K) loadOpp(false);
+  setUpd();
+  window.scrollTo(0, 0);
+}
+function refresh(){ if (cur === 1) load(true); else if (cur === 2) loadNews(true); else loadOpp(true); }
+function busy(on, txt){
+  var btn = document.getElementById('btn');
+  btn.disabled = on; btn.textContent = on ? (txt || '↻ Bezig…') : '↻ Vernieuw';
+}
+function hm(iso){ return new Date(iso).toLocaleString('nl-BE', {weekday:'short', hour:'2-digit', minute:'2-digit'}); }
+function setUpd(){
+  var u = document.getElementById('upd');
+  if (cur === 1 && D) u.textContent = 'Bijgewerkt ' + hm(D.updated) + ' · 1 € = $' + D.eurUsd.toFixed(4).replace('.', ',');
+  else if (cur === 2 && N) u.textContent = 'Nieuws van ' + hm(N.updated);
+  else if (cur === 3 && K) u.textContent = 'Berekend ' + hm(K.updated) + ' · ' + K.items.length + ' bekeken';
+}
+function fail(id, e){
+  busy(false);
+  document.getElementById(id).insertAdjacentHTML('afterbegin', '<div class="err">Kon gegevens niet laden: ' + esc(e && e.message ? e.message : String(e)) + '</div>');
+}
+function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function ago(ms){
+  var m = Math.round((Date.now() - ms) / 60000);
+  if (m < 60) return m + ' min geleden';
+  var h = Math.round(m / 60); if (h < 24) return h + ' u geleden';
+  return Math.round(h / 24) + ' d geleden';
+}
+
+// ---------- Scherm 2: nieuws ----------
+function loadNews(force){
+  busy(true, force ? '↻ Nieuws ophalen…' : null);
+  api('getNewsData', [!!force], function(j){ N = JSON.parse(j); busy(false); renderNews(); setUpd(); }, function(e){ fail('s2', e); });
+}
+function newsItem(n){
+  var sd = n.s > 0 ? '<span class="up">▲</span>' : n.s < 0 ? '<span class="down">▼</span>' : '<span class="mut">●</span>';
+  return '<a class="nw" href="' + esc(n.link) + '" target="_blank" rel="noopener"><div class="sd">' + sd + '</div><div>'
+    + '<div class="tt">' + esc(n.title) + '</div>'
+    + '<div class="mt">' + esc(n.source) + ' · ' + ago(n.date)
+    + n.holdings.map(function(t){ return ' <span class="chip h" style="margin:0">' + esc(t) + '</span>'; }).join('')
+    + (n.tags[0] ? ' <span class="chip" style="margin:0">' + esc(n.tags[0]) + '</span>' : '') + '</div></div></a>';
+}
+var KIND_ICON = {rente:'🏦', economie:'📊', cijfers:'💼', eigen:'📌', nieuws:'⚖️'};
+function evItem(e){
+  var d = new Date(e.t);
+  return '<div class="ev"><div class="d"><b>' + d.toLocaleDateString('nl-BE', {day:'numeric', month:'short'}) + '</b>'
+    + d.toLocaleDateString('nl-BE', {weekday:'short'}) + (e.kind === 'rente' || e.kind === 'economie' ? ' ' + d.toLocaleTimeString('nl-BE', {hour:'2-digit', minute:'2-digit'}) : '') + '</div>'
+    + '<div>' + (KIND_ICON[e.kind] || '•') + ' ' + esc(e.title) + (e.extra ? '<div class="mut" style="font-size:12px">' + esc(e.extra) + '</div>' : '') + '</div></div>';
+}
+function renderNews(){
+  var h = '<div class="tiles">' + N.market.map(function(m){
+    var v = m.price == null ? '–' : m.symbol === '^TNX' ? m.price.toFixed(2).replace('.', ',') + '%' :
+      m.price.toLocaleString('nl-BE', {maximumFractionDigits: m.price < 10 ? 4 : m.price < 1000 ? 2 : 0});
+    return '<div class="tile" onclick="openChart(\'' + m.symbol + '\',\'' + esc(m.name) + '\')"><div class="k">' + esc(m.name) + '</div><div class="v">' + v + '</div><div class="' + cls(m.dayPct) + '" style="font-size:12px">' + pct(m.dayPct) + '</div></div>';
+  }).join('') + '</div><div class="mut" style="font-size:11px;margin:6px 4px 0">Tik op een tegel voor de grafiek.</div>';
+  var cal = N.calendar || [];
+  if (cal.length) {
+    h += '<h2>Agenda</h2><div class="card">' + cal.slice(0, 5).map(evItem).join('')
+      + (cal.length > 5 ? '<details class="more"><summary>Toon alle ' + cal.length + ' momenten (45 dagen)</summary>' + cal.slice(5).map(evItem).join('') + '</details>' : '') + '</div>';
+  }
+  if (N.summary && N.summary.text) {
+    h += '<h2>Samenvatting van vandaag</h2><div class="card ai">' + esc(N.summary.text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^#+\s*/gm, '') + '</div>';
+  } else if (N.summary && N.summary.error) {
+    h += '<div class="err">' + esc(N.summary.error) + '</div>';
+  }
+  [['wereld','Wereld en markt', 6], ['posities','Over jouw posities', 4], ['crypto','Crypto', 3]].forEach(function(sx){
+    var list = N.sections[sx[0]] || [];
+    if (!list.length) return;
+    var pos = list.filter(function(n){ return n.s > 0; }).length, neg = list.filter(function(n){ return n.s < 0; }).length;
+    h += '<h2>' + sx[1] + ' <span style="text-transform:none;font-weight:400;font-size:12px"><span class="up">▲' + pos + '</span> <span class="down">▼' + neg + '</span></span></h2><div class="card">'
+      + list.slice(0, sx[2]).map(newsItem).join('')
+      + (list.length > sx[2] ? '<details class="more"><summary>Meer (' + (list.length - sx[2]) + ')</summary>' + list.slice(sx[2]).map(newsItem).join('') + '</details>' : '')
+      + '</div>';
+  });
+  h += '<div class="mut" style="text-align:center;margin:16px 0">▲ positief · ▼ negatief · ● neutraal' + (N.summary && N.summary.text ? ' (door AI beoordeeld)' : ' (op basis van sleutelwoorden)') + '.<br>Nieuws: Google News, laatste 2 dagen. Agenda: Fed, ECB, economische cijfers, kwartaalcijfers en je tab "Agenda".</div>';
+  document.getElementById('s2').innerHTML = h;
+}
+
+// ---------- Grafiek (popup) ----------
+var CH = null;
+function openChart(sym, name){
+  CH = {sym: sym, name: name, range: '6m'};
+  document.getElementById('modal').classList.add('on');
+  document.getElementById('mTitle').textContent = name;
+  loadChart();
+}
+function closeChart(){ document.getElementById('modal').classList.remove('on'); }
+function loadChart(){
+  document.getElementById('mSeg').innerHTML = [['1m','1M'], ['6m','6M'], ['1j','1J'], ['5j','5J']].map(function(r){
+    return '<button class="' + (CH.range === r[0] ? 'on' : '') + '" onclick="CH.range=\'' + r[0] + '\';loadChart()">' + r[1] + '</button>'; }).join('');
+  document.getElementById('mChart').innerHTML = '<div class="empty">Laden…</div>';
+  var want = CH.sym + CH.range;
+  api('getHistory', [CH.sym, CH.range], function(j){
+    if (CH.sym + CH.range !== want) return;
+    var d = JSON.parse(j);
+    if (d.error || !d.pts || d.pts.length < 2) { document.getElementById('mChart').innerHTML = '<div class="empty">' + esc(d.error || 'Geen data') + '</div>'; return; }
+    var first = d.pts[0][1], last = d.pts[d.pts.length - 1][1], ch = (last / first - 1) * 100;
+    document.getElementById('mSub').innerHTML = num(last, last < 10 ? 4 : 2) + ' ' + esc(d.currency || '') + ' · <span class="' + cls(ch) + '">' + pct(ch) + ' in deze periode</span>';
+    document.getElementById('mChart').innerHTML = lineChart(d.pts, ch >= 0 ? '#22c55e' : '#ef4444', CH.range);
+  }, function(e){ document.getElementById('mChart').innerHTML = '<div class="err">' + esc(e.message || e) + '</div>'; });
+}
+function lineChart(pts, col, range){
+  var W = 340, H = 200, L = 6, R = 44, T = 8, B = 20;
+  var vs = pts.map(function(p){ return p[1]; }), mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs);
+  var pad = (mx - mn) * 0.05 || 1; mn -= pad; mx += pad;
+  var x = function(i){ return L + i * (W - L - R) / (pts.length - 1); };
+  var y = function(v){ return T + (mx - v) / (mx - mn) * (H - T - B); };
+  var path = pts.map(function(p, i){ return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[1]).toFixed(1); }).join(' ');
+  var fmt = function(v){ return v.toLocaleString('nl-BE', {maximumFractionDigits: v < 10 ? 3 : v < 1000 ? 1 : 0}); };
+  var grid = [0, .5, 1].map(function(f){ var v = mn + (mx - mn) * f; return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#262a33"/><text x="' + (W - R + 4) + '" y="' + (y(v) + 3) + '">' + fmt(v) + '</text>'; }).join('');
+  var dfmt = function(t){ return new Date(t).toLocaleDateString('nl-BE', range === '5j' || range === '1j' ? {month:'short', year:'2-digit'} : {day:'numeric', month:'short'}); };
+  var lbl = [0, Math.floor((pts.length - 1) / 2), pts.length - 1].map(function(i){ return '<text x="' + x(i) + '" y="' + (H - 4) + '" text-anchor="' + (i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle') + '">' + dfmt(pts[i][0]) + '</text>'; }).join('');
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%">' + grid
+    + '<path d="' + path + ' L' + x(pts.length - 1) + ' ' + (H - B) + ' L' + L + ' ' + (H - B) + ' Z" fill="' + col + '18"/>'
+    + '<path d="' + path + '" fill="none" stroke="' + col + '" stroke-width="2"/>' + lbl + '</svg>';
+}
+
+// ---------- Scherm 3: koopkansen ----------
+function loadOpp(force){
+  busy(true, force ? '↻ Rekenen… (±30 s)' : null);
+  api('getOpportunities', [!!force], function(j){ K = JSON.parse(j); busy(false); renderOpp(); setUpd(); }, function(e){ fail('s3', e); });
+}
+var oppLowRisk = true;
+function fgCard(f, title){
+  if (!f) return '<div class="card"><div class="mut">' + title + '</div><div class="mut">Niet beschikbaar</div></div>';
+  var c = f.value < 25 ? 'var(--down)' : f.value < 45 ? '#f59e0b' : f.value <= 55 ? 'var(--mut)' : 'var(--up)';
+  return '<div class="card" style="padding:12px"><div class="mut" style="font-size:12px">' + title + '</div>'
+    + '<div class="row"><b style="font-size:24px;color:' + c + '">' + f.value + '</b><span style="color:' + c + ';font-size:13px;font-weight:600">' + f.label + '</span></div>'
+    + '<div class="gauge"><i style="left:calc(' + f.value + '% - 2px)"></i></div>'
+    + '<div class="mut" style="font-size:11px">1 week: ' + (f.week == null ? '–' : f.week) + ' · 1 maand: ' + (f.month == null ? '–' : f.month) + '</div></div>';
+}
+function renderOpp(){
+  var fg = K.fg || {};
+  var h = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' + fgCard(fg.stocks, 'Angst & hebzucht aandelen') + fgCard(fg.crypto, 'Angst & hebzucht crypto') + '</div>';
+  var sv = fg.stocks && fg.stocks.value;
+  h += '<div class="mut" style="font-size:12px;margin:-4px 4px 12px">' + (sv == null ? '' : sv < 25 ? '😱 Paniek op de markt: volgens jouw principe het moment om kansen te zoeken.' : sv < 45 ? '😟 Er heerst angst: kansen nemen toe.' : sv > 75 ? '🤑 Euforie: wees voorzichtig met grote aankopen.' : '😐 Geen extreme stemming.') + ' Dit telt mee in de score.</div>';
+  h += '<div class="seg">' + [['etf',"ETF's"], ['stock','Aandelen'], ['crypto','Crypto'], ['mijn','Mijn']].map(function(m){
+    return '<button class="' + (oppMode === m[0] ? 'on' : '') + '" onclick="oppMode=\'' + m[0] + '\';renderOpp()">' + m[1] + '</button>'; }).join('') + '</div>';
+  h += '<label class="chk"><input type="checkbox" ' + (oppLowRisk ? 'checked' : '') + ' onchange="oppLowRisk=this.checked;renderOpp()"> Verberg hoog risico (huisaankoop binnen 1-2 jaar)</label>';
+  var list = K.items.filter(function(o){
+    if (oppLowRisk && o.risk === 'Hoog' && oppMode !== 'mijn' && oppMode !== 'crypto') return false;
+    return oppMode === 'mijn' ? o.owned : o.type === oppMode;
+  });
+  if (!list.length) h += '<div class="card empty">' + (oppMode === 'crypto' ? 'Geen crypto-data.' : 'Niets dat aan de filters voldoet.') + '</div>';
+  else h += '<div class="card">' + list.map(function(o){
+    var lc = o.label === 'Sterke kans' ? 's' : o.label === 'Interessant' ? 'i' : o.label === 'Vermijden' ? 'v' : 'n';
+    var i = o.ind, cur = o.currency === 'USD' ? '$' : o.currency === 'EUR' ? '€' : '';
+    var vs200 = i.sma200 ? (i.price / i.sma200 - 1) * 100 : null;
+    return '<details class="opp"><summary>'
+      + '<div class="row"><div style="min-width:0"><span class="t">' + esc(o.ticker) + '</span> <span class="risk ' + o.risk + '">' + o.risk + ' risico</span>'
+      + (o.owned ? ' <span class="chip h" style="margin:0">in bezit</span>' : '')
+      + '<div class="n" style="color:var(--mut);font-size:12px">' + esc(o.name) + (o.cat ? ' · ' + esc(o.cat) : '') + '</div></div>'
+      + '<div style="text-align:right;flex:0 0 auto"><span class="lab ' + lc + '">' + o.label + '</span><div class="mut" style="margin-top:3px">' + cur + num(i.price, i.price < 10 ? 4 : 2) + '</div></div></div>'
+      + '<div class="sbar"><div style="width:' + o.score + '%"></div></div>'
+      + '<div class="kv"><span>Score <b>' + o.score + '</b></span><span>RSI <b>' + (i.rsi == null ? '–' : Math.round(i.rsi)) + '</b></span>'
+      + '<span>vs 200d <b>' + pct(vs200) + '</b></span><span>van top <b>' + pct(i.fromHigh) + '</b></span><span>3m <b>' + pct(i.perf3m) + '</b></span>'
+      + (o.analyst && o.analyst.target ? '<span>koersdoel <b>' + cur + num(o.analyst.target, 0) + '</b></span>' : '')
+      + '</div></summary>'
+      + '<ul class="rs">' + o.reasons.map(function(r){ return '<li>' + (r.p > 0 ? '✅' : r.p < 0 ? '⚠️' : '•') + ' ' + esc(r.t) + '</li>'; }).join('') + '</ul>'
+      + '<div style="margin-top:8px"><button class="refresh" style="font-size:13px;padding:6px 12px" onclick="openChart(\'' + esc(o.symbol) + '\',\'' + esc(o.ticker) + '\')">📈 Grafiek</button></div>'
+      + '</details>';
+  }).join('') + '</div>';
+  h += '<div class="mut" style="margin:16px 4px">Tik op een regel voor de onderbouwing. Score = punten uit analistenadvies (alleen aandelen), trend (50/200-daags gemiddelde), RSI, MACD, afstand tot de jaartop, angst & hebzucht (paniek = pluspunten) en risico. '
+    + 'Bronnen: ' + esc([K.analystSource, fg.stocks && fg.stocks.source, fg.crypto && fg.crypto.source].filter(Boolean).join(', ')) + ', Yahoo Finance. Geen beleggingsadvies: gebruik het als startpunt voor je eigen onderzoek.</div>';
+  document.getElementById('s3').innerHTML = h;
+}
+
+function load(force){
+  busy(true);
+  api('getPortfolioData', [!!force], function(json){ D = JSON.parse(json); busy(false); render(); setUpd(); }, function(e){ fail('s1', e); });
+}
+
+function render(){
+  var t = D.totals, gain = t.value - t.invested, gainPct = t.invested ? gain / t.invested * 100 : null;
+  var dayPct = t.value - t.dayChange ? t.dayChange / (t.value - t.dayChange) * 100 : null;
+
+  var parts = [
+    {k:'Aandelen/ETF', v:t.stocks.value, c:'var(--st)', inv:t.stocks.invested},
+    {k:'Crypto', v:t.crypto.value, c:'var(--cr)', inv:t.crypto.invested},
+    {k:'Sparen', v:t.savings.value, c:'var(--sv)', inv:t.savings.value}
+  ];
+  var h = '';
+  h += '<div class="card">'
+     + '<div class="mut">Totaal vermogen</div>'
+     + '<div class="big">' + money(t.value) + '</div>'
+     + '<div class="row" style="justify-content:flex-start;margin-top:4px">'
+     + '<span class="pill ' + cls(gain) + '">totaal ' + (gain >= 0 ? '+' : '') + money(gain) + ' (' + pct(gainPct) + ')</span>'
+     + '<span class="pill ' + cls(t.dayChange) + '">laatste dag ' + (t.dayChange >= 0 ? '+' : '') + money(t.dayChange) + ' (' + pct(dayPct) + ')</span></div>'
+     + '<div class="mut" style="margin-top:6px">Inzet ' + money(t.invested) + ' · "totaal" = winst/verlies t.o.v. je inzet · "laatste dag" = crypto laatste 24u + aandelen laatste handelsdag</div>'
+     + '<div class="bar">' + parts.map(function(p){ return '<div style="width:' + (p.v / t.value * 100) + '%;background:' + p.c + '"></div>'; }).join('') + '</div>'
+     + '<div class="legend">' + parts.map(function(p){
+         var g = p.inv ? (p.v / p.inv - 1) * 100 : null;
+         return '<div><span class="dot" style="background:' + p.c + '"></span>' + p.k + ' <b>' + money(p.v) + '</b>'
+           + (p.k !== 'Sparen' ? ' <span class="' + cls(g) + '">' + pct(g) + '</span>' : '') + '</div>';
+       }).join('')
+     + '</div></div>';
+
+  // Historiek
+  h += '<h2>Inzet vs waarde</h2><div class="card">'
+     + '<div class="seg">' + ['totaal','aandelen','crypto'].map(function(m){
+         return '<button class="' + (histMode === m ? 'on' : '') + '" onclick="histMode=\'' + m + '\';render()">' + m[0].toUpperCase() + m.slice(1) + '</button>'; }).join('') + '</div>'
+     + chart() + '</div>';
+
+  // Posities
+  h += '<h2>Posities</h2><div class="card">'
+     + '<div class="seg">' + ['alles','aandelen','crypto'].map(function(m){
+         return '<button class="' + (listMode === m ? 'on' : '') + '" onclick="listMode=\'' + m + '\';render()">' + m[0].toUpperCase() + m.slice(1) + '</button>'; }).join('') + '</div>';
+  var list = (listMode === 'crypto' ? [] : D.stocks).concat(listMode === 'aandelen' ? [] : D.crypto)
+    .slice().sort(function(a, b){ return (b.value || 0) - (a.value || 0); });
+  h += list.map(function(p){
+    var sub = p.type === 'crypto'
+      ? num(p.qty, 4) + ' × ' + priceEur(p.priceEur)
+      : num(p.qty, 4) + ' × ' + (p.currency === 'USD' ? '$' + num(p.price, 2) : priceEur(p.price)) + (p.gak ? ' · GAK ' + (p.gakCurrency === 'USD' ? '$' : '€') + num(p.gak, 2) : '');
+    var share = D.totals.value && p.value ? p.value / (D.totals.stocks.value + D.totals.crypto.value) * 100 : null;
+    return '<div class="pos"><div class="l"><div class="t">' + p.ticker + '</div>'
+      + '<div class="n">' + (p.name && p.name !== p.ticker ? p.name : (p.type === 'crypto' ? 'Crypto' : '')) + '</div>'
+      + '<div class="mut">' + sub + '</div>'
+      + (p.error ? '<div class="warn">⚠ ' + p.error + '</div>' : '') + (p.warn ? '<div class="warn">⚠ ' + p.warn + '</div>' : '')
+      + '</div><div class="r"><div class="t">' + money(p.value) + '</div>'
+      + '<div class="' + cls(p.dayPct) + '" style="font-size:13px">' + pct(p.dayPct) + ' ' + dayLabel(p) + '</div>'
+      + (p.plPct != null ? '<div class="' + cls(p.plPct) + '" style="font-size:13px">' + pct(p.plPct) + ' totaal</div>' : '')
+      + (share ? '<div class="mut">' + num(share, 1) + '% van beleggingen</div>' : '')
+      + '</div></div>';
+  }).join('');
+  if (t.freeCash && listMode !== 'crypto') {
+    h += '<div class="pos"><div class="l"><div class="t">Vrije ruimte</div><div class="n">Reeds genomen winsten aandelen/ETF</div></div>'
+      + '<div class="r"><div class="t">' + money(t.freeCash) + '</div></div></div>';
+  }
+  h += '</div>';
+
+  // Sparen
+  if (t.savings.items.length) {
+    h += '<h2>Sparen' + (t.savings.asOf ? ' <span style="text-transform:none;font-weight:400">(stand ' + t.savings.asOf + ')</span>' : '') + '</h2><div class="card">'
+       + t.savings.items.map(function(s){ return '<div class="pos"><div class="l">' + s.label + '</div><div class="r t">' + money(s.value) + '</div></div>'; }).join('')
+       + '</div>';
+  }
+  h += '<div class="mut" style="text-align:center;margin:16px 0">Aandelen in $ omgerekend aan de actuele wisselkoers. Dagwijziging: crypto over 24u, aandelen over de laatste handelsdag. Aandelen/ETF bevat ook de vrije ruimte (genomen winsten). Koersen: Yahoo Finance & CoinGecko (kunnen tot 15 min vertraagd zijn).</div>';
+  document.getElementById('s1').innerHTML = h;
+}
+
+function chart(){
+  var key = {totaal:['totalIn','totalVal'], aandelen:['stockIn','stockVal'], crypto:['cryptoIn','cryptoVal']}[histMode];
+  var pts = D.history.filter(function(r){ return r[key[0]] != null && r[key[1]] != null; })
+    .map(function(r){ return {l:r.label, a:r[key[0]], b:r[key[1]]}; });
+  var t = D.totals;
+  var now = histMode === 'totaal' ? {a:t.invested, b:t.value} : histMode === 'aandelen' ? {a:t.stocks.invested, b:t.stocks.value} : {a:t.crypto.invested, b:t.crypto.value};
+  pts.push({l:'Nu', a:now.a, b:now.b});
+  if (pts.length < 2) return '<div class="mut">Te weinig gegevens.</div>';
+  var W = 340, H = 170, P = 30;
+  var max = Math.max.apply(null, pts.map(function(p){ return Math.max(p.a, p.b); })) * 1.05;
+  var x = function(i){ return P + i * (W - P - 6) / (pts.length - 1); };
+  var y = function(v){ return H - 18 - v / max * (H - 28); };
+  var line = function(k){ return pts.map(function(p, i){ return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[k]).toFixed(1); }).join(' '); };
+  var area = line('b') + ' L' + x(pts.length - 1) + ' ' + y(0) + ' L' + x(0) + ' ' + y(0) + ' Z';
+  var grid = [0, .5, 1].map(function(f){ var v = max * f; return '<line x1="' + P + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#262a33"/><text x="0" y="' + (y(v) + 3) + '">' + Math.round(v / 1000) + 'k</text>'; }).join('');
+  var lbl = [0, Math.floor((pts.length - 1) / 2), pts.length - 1].map(function(i){ return '<text x="' + x(i) + '" y="' + (H - 4) + '" text-anchor="' + (i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle') + '">' + pts[i].l + '</text>'; }).join('');
+  var last = pts[pts.length - 1];
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%">' + grid
+    + '<path d="' + area + '" fill="#22c55e18"/>'
+    + '<path d="' + line('a') + '" fill="none" stroke="#8b919c" stroke-width="1.5" stroke-dasharray="4 3"/>'
+    + '<path d="' + line('b') + '" fill="none" stroke="#22c55e" stroke-width="2"/>'
+    + '<circle cx="' + x(pts.length - 1) + '" cy="' + y(last.b) + '" r="3.5" fill="#22c55e"/>' + lbl + '</svg>'
+    + '<div class="mut"><span style="color:#22c55e">━</span> waarde &nbsp; <span>┅</span> inzet</div>';
+}
+
+load(false);
+setInterval(function(){ if (!document.hidden && cur === 1) load(false); }, 5 * 60 * 1000);
+</script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>
